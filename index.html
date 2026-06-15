@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GOTHIC SLAYER: Retro 3D FPS</title>
+    <!-- Google Fonts for medieval and retro vibes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700;900&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- Game Canvas Container -->
+    <div id="game-container">
+      <div id="canvas-container"></div>
+      
+      <!-- Retro Crosshair -->
+      <div id="crosshair"></div>
+
+      <!-- Flash overlay for taking damage / picking up items -->
+      <div id="flash-overlay"></div>
+
+      <!-- 2D Weapon Sprite Overlay (drawn on HUD/Screen) -->
+      <div id="weapon-overlay-container">
+        <canvas id="weapon-canvas"></canvas>
+      </div>
+
+      <!-- Retro Bottom HUD -->
+      <div id="hud">
+        <!-- Level Name / Keys -->
+        <div class="hud-panel level-panel">
+          <div class="hud-label">LOCATION</div>
+          <div id="hud-level-name" class="hud-value font-cinzel">DUNGEON</div>
+          <div id="hud-keys" class="hud-keys-container">
+            <div id="key-gold" class="hud-key key-inactive">🔑</div>
+          </div>
+        </div>
+
+        <!-- Health -->
+        <div class="hud-panel stat-panel red-glow">
+          <div class="hud-label">HEALTH</div>
+          <div class="hud-value-container">
+            <span id="hud-health" class="hud-value">100</span><span class="hud-unit">%</span>
+          </div>
+        </div>
+
+        <!-- Player Doom-style Face Portrait -->
+        <div class="hud-panel face-panel">
+          <canvas id="hud-face-canvas" width="64" height="64"></canvas>
+        </div>
+
+        <!-- Armor -->
+        <div class="hud-panel stat-panel blue-glow">
+          <div class="hud-label">ARMOR</div>
+          <div class="hud-value-container">
+            <span id="hud-armor" class="hud-value">0</span><span class="hud-unit">%</span>
+          </div>
+        </div>
+
+        <!-- Ammo / Weapon info -->
+        <div class="hud-panel ammo-panel yellow-glow">
+          <div class="hud-label" id="hud-ammo-label">AMMO</div>
+          <div class="hud-value-container">
+            <span id="hud-ammo" class="hud-value">--</span>
+          </div>
+          <div id="hud-weapon-name" class="hud-sublabel font-cinzel">MACE</div>
+        </div>
+      </div>
+
+      <!-- Boss Health Bar -->
+      <div id="boss-health-container" class="hidden">
+        <div class="boss-name font-cinzel">THE CYBER-LICH</div>
+        <div class="boss-bar-bg">
+          <div id="boss-health-bar"></div>
+        </div>
+      </div>
+
+      <!-- UI Screens Overlay -->
+      <div id="ui-overlay" class="overlay-active">
+        
+        <!-- 1. TITLE SCREEN -->
+        <div id="screen-title" class="menu-screen active">
+          <h1 class="game-title font-cinzel-dec">GOTHIC<br><span class="highlight">SLAYER</span></h1>
+          <p class="game-subtitle font-cinzel">Retro 3D Medieval Combat</p>
+          
+          <div class="menu-options font-cinzel">
+            <button id="btn-new-game" class="menu-btn font-cinzel">NEW GAME</button>
+            <button id="btn-load-game" class="menu-btn font-cinzel" disabled>LOAD GAME</button>
+            <button id="btn-controls" class="menu-btn font-cinzel">CONTROLS</button>
+          </div>
+          <div class="credits font-vt323">Created using Three.js & Web Audio API</div>
+        </div>
+
+        <!-- 2. CONTROLS SCREEN -->
+        <div id="screen-controls" class="menu-screen hidden">
+          <h2 class="screen-title font-cinzel">CONTROLS</h2>
+          <div class="controls-content font-vt323">
+            <div class="control-row"><span>WASD</span> <span>Move Player</span></div>
+            <div class="control-row"><span>MOUSE</span> <span>Look Around</span></div>
+            <div class="control-row"><span>LEFT CLICK</span> <span>Attack / Shoot</span></div>
+            <div class="control-row"><span>SPACE</span> <span>Jump</span></div>
+            <div class="control-row"><span>1, 2, 3</span> <span>Select Weapons</span></div>
+            <div class="control-row"><span>E or CLICK DOOR</span> <span>Interact / Open Doors</span></div>
+            <div class="control-row"><span>F5 / F9</span> <span>Quicksave / Quickload</span></div>
+            <div class="control-row"><span>ESC</span> <span>Pause Menu</span></div>
+          </div>
+          <button id="btn-controls-back" class="menu-btn font-cinzel">BACK</button>
+        </div>
+
+        <!-- 3. PAUSE SCREEN -->
+        <div id="screen-pause" class="menu-screen hidden">
+          <h2 class="screen-title font-cinzel">GAME PAUSED</h2>
+          <div class="menu-options font-cinzel">
+            <button id="btn-resume" class="menu-btn font-cinzel">RESUME</button>
+            <button id="btn-save-game" class="menu-btn font-cinzel">SAVE GAME</button>
+            <button id="btn-pause-load-game" class="menu-btn font-cinzel">LOAD GAME</button>
+            <div class="volume-container">
+              <label for="slider-volume" class="font-cinzel">VOLUME</label>
+              <input type="range" id="slider-volume" min="0" max="100" value="50">
+            </div>
+            <button id="btn-quit" class="menu-btn font-cinzel">QUIT TO TITLE</button>
+          </div>
+        </div>
+
+        <!-- 4. GAME OVER SCREEN -->
+        <div id="screen-game-over" class="menu-screen hidden">
+          <h1 class="death-title font-cinzel-dec">YOU DIED</h1>
+          <p class="death-subtitle font-vt323">Your soul has been trapped in the Crypts forever...</p>
+          <div class="menu-options font-cinzel">
+            <button id="btn-respawn" class="menu-btn font-cinzel">RESPAWN</button>
+            <button id="btn-death-load-game" class="menu-btn font-cinzel">LOAD LAST SAVE</button>
+            <button id="btn-death-quit" class="menu-btn font-cinzel">QUIT TO TITLE</button>
+          </div>
+        </div>
+
+        <!-- 5. VICTORY SCREEN -->
+        <div id="screen-victory" class="menu-screen hidden">
+          <h1 class="victory-title font-cinzel-dec">VICTORY</h1>
+          <p class="victory-subtitle font-vt323">The Cyber-Lich is vanquished! The realm is saved!</p>
+          <div class="menu-options font-cinzel">
+            <button id="btn-victory-restart" class="menu-btn font-cinzel">PLAY AGAIN</button>
+            <button id="btn-victory-quit" class="menu-btn font-cinzel">QUIT TO TITLE</button>
+          </div>
+        </div>
+
+        <!-- Saved Notification -->
+        <div id="save-toast" class="font-vt323">GAME SAVED</div>
+      </div>
+    </div>
+
+    <!-- Main Module Script -->
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
